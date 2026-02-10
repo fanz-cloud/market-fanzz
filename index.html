@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Fanzz</title>
+
+<style>
+body{margin:0;font-family:system-ui;background:#0b1c2d;color:#fff}
+.hidden{display:none}
+header{
+ background:#0f2c44;
+ padding:16px;
+ text-align:center;
+ font-size:18px;
+ font-weight:bold
+}
+
+/* GRID GAME */
+.grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin:14px;
+}
+.game{
+ background:#102c46;
+ border-radius:14px;
+ padding:12px;
+ text-align:center;
+ cursor:pointer;
+}
+.game img{
+ width:60px;height:60px;border-radius:12px
+}
+.game small{display:block;margin-top:6px}
+
+/* CARD */
+.card,.invoice{
+ background:#102c46;
+ margin:14px;
+ padding:14px;
+ border-radius:14px;
+}
+input,select,button{
+ width:100%;
+ padding:12px;
+ margin-top:8px;
+ border-radius:10px;
+ border:none;
+}
+button{
+ background:#22c55e;
+ color:#fff;
+ font-weight:bold;
+ cursor:pointer
+}
+.secondary{background:#334155}
+
+.row{
+ display:flex;
+ justify-content:space-between;
+ margin:6px 0
+}
+
+/* SCAN */
+.scan{
+ width:90px;height:90px;
+ margin:14px auto;
+ border-radius:50%;
+ overflow:hidden;
+ position:relative;
+ box-shadow:0 0 0 3px rgba(34,197,94,.4)
+}
+.scan img{width:100%;height:100%}
+.scan::after{
+ content:"";
+ position:absolute;
+ top:-30%;left:0;
+ width:100%;height:20%;
+ background:linear-gradient(to bottom,transparent,#22c55e,transparent);
+ animation:scan 1.4s infinite
+}
+@keyframes scan{to{top:120%}}
+
+/* TOAST */
+#toast{
+ position:fixed;
+ bottom:20px;left:50%;
+ transform:translateX(-50%);
+ background:#22c55e;
+ padding:10px 18px;
+ border-radius:10px;
+ opacity:0;
+ transition:.3s
+}
+#toast.show{opacity:1}
+
+/* STATUS */
+.wait{color:#facc15}
+.done{color:#22c55e}
+</style>
+</head>
+
+<body>
+
+<header>MARKET TOPUP FANZZ</header>
+
+<!-- HOME -->
+<div id="home">
+ <div class="grid">
+  <div class="game" onclick="openGame('ml')"><img src="logo1_mlbb.png"><small>Mobile Legends</small></div>
+  <div class="game" onclick="openGame('ff')"><img src="logo1_ff.png"><small>Free Fire</small></div>
+  <div class="game" onclick="openGame('pubg')"><img src="logo1_pubg.png"><small>PUBG Mobile</small></div>
+  <div class="game" onclick="openGame('codm')"><img src="logo1_codm.png"><small>COD Mobile</small></div>
+  <div class="game" onclick="openGame('genshin')"><img src="logo1_genshin.png"><small>Genshin Impact</small></div>
+  <div class="game" onclick="openGame('hsr')"><img src="logo1_honkai.png"><small>Honkai SR</small></div>
+  <div class="game" onclick="openGame('roblox')"><img src="logo1_roblox.png"><small>Roblox</small></div>
+  <div class="game" onclick="openGame('steam')"><img src="logo1_steam.png"><small>Steam</small></div>
+  <div class="game" onclick="openGame('higgs')"><img src="logo1_higgsdomino.png"><small>Higgs Domino</small></div>
+ </div>
+</div>
+
+<!-- ORDER -->
+<div id="order" class="hidden">
+ <div class="card">
+  <b id="gameTitle"></b>
+  <input id="userid" placeholder="ID Game">
+  <input id="nickname" placeholder="Nickname">
+  <select id="produk" onchange="calc()"></select>
+
+  <select id="pay" onchange="calc()">
+   <option>DANA</option>
+   <option>OVO</option>
+   <option>GOPAY</option>
+   <option>QRIS</option>
+   <option>CASH</option>
+  </select>
+
+  <div id="total">Total: Rp 0</div>
+
+  <button onclick="buatStruk()">Buat Struk</button>
+  <button class="secondary" onclick="back()">Kembali</button>
+ </div>
+
+ <div class="scan">
+  <img src="logo_1.png">
+ </div>
+
+ <div id="hasil"></div>
+</div>
+
+<div id="toast">OK</div>
+
+<script>
+/* DATA */
+const DATA={
+ ml:[["5 DM",2500],["12 (11+1) DM",4000],["28 (25+3) DM",8500],["36 DM",11000],["56 (51+5) DM",16000],["85 (77+8) DM",23500],["100 DM",27000],["144 (130+14) DM",39000],["222 (200+22) DM",46500],["257 (234+23) DM",64000],["355 (309+46) DM",94000],["408 (367+41) DM",113000],["514 (468+46) DM",133000],["600 (568+32) DM",156500],["750 (675+75) DM",203000],["1139 (1013+126) DM",295000],["2010 (1708+302) DM",487500],["3423 (2964+459) DM",851000],["4404 (3763+641) DM",1076500],["5398 (4506+892) DM",1315500],["6001 (5033+968) DM",1471000],["8303 (7005+1297) DM",2026500]],
+ ff:[["5 Diamond",1000],["12 Diamond",2000],["20 Diamond",3500],["30 Diamond",5000],["50 Diamond",8000],["70 Diamond",10000],["100 Diamond",14000],["140 Diamond",19000],["150 Diamond",21000],["210 Diamond",28000],["355 Diamond",48000],["425 Diamond",56000],["500 Diamond",68000],["720 Diamond",95000],["860 Diamond",112000],["1000 Diamond",135000],["1075 Diamond",145000],["1440 Diamond",190000],["1450 Diamond",192000],["2000 Diamond",260000],["2180 Diamond",285000],["3640 Diamond",470000],["7290 Diamond",930000]],
+ pubg:[["60 UC",15500],["120 UC",30500],["180 UC",48000],["240 UC",62500],["325 UC",75000],["385 UC",93000],["445 UC",103500],["660 UC",155000],["720 UC",162500],["985 UC",223000]],
+ codm:[["26+5 CP",5500],["53+9 CP",10000],["106+21 CP",19500],["264+53 CP",45500],["528+106 CP",94500],["1056+317 CP",182000],["1584+475 CP",267500]],
+ genshin:[["60 GC",13000],["300+30 GC",61000],["980+110 GC",180000],["1980+260 GC",388000],["3280+600 GC",616000]],
+ hsr:[["60 Jade",15000],["300 Jade",75000]],
+ roblox:[["SEGERA HADIR!!"]],
+ steam:[["SEGERA HADIR!!"]],
+ higgs:[["1B Chip",15000],["2B Chip",30000]]
+};
+
+const FEE={DANA:500,OVO:500,GOPAY:500,QRIS:500,CASH:1500};
+
+let harga=0,gameAktif="";
+
+/* LOGIC */
+function openGame(g){
+ gameAktif=g;
+ home.classList.add("hidden");
+ order.classList.remove("hidden");
+ gameTitle.innerText=g.toUpperCase();
+ produk.innerHTML="";
+ DATA[g].forEach(d=>produk.add(new Option(d[0]+" - Rp "+d[1].toLocaleString(),d[1])));
+ calc();
+}
+
+function calc(){
+ harga=parseInt(produk.value||0);
+ let fee=FEE[pay.value]||0;
+ total.innerText="Total: Rp "+(harga+fee).toLocaleString();
+}
+
+function buatStruk(){
+ if(!userid.value||!nickname.value){
+  toast("Lengkapi data");
+  return;
+ }
+
+ const trx="TRX"+Date.now().toString().slice(-6);
+ let fee=FEE[pay.value]||0;
+ let totalBayar=harga+fee;
+
+ const text=`MARKET FANZZ
+ID: ${trx}
+Game: ${gameAktif.toUpperCase()}
+Produk: ${produk.options[produk.selectedIndex].text}
+User ID: ${userid.value}
+Nickname: ${nickname.value}
+Payment: ${pay.value}
+Total: Rp ${totalBayar.toLocaleString()}`;
+
+ const wa1="https://wa.me/6287795237332?text="+encodeURIComponent(text);
+ const wa2="https://wa.me/6287856855898?text="+encodeURIComponent(text);
+ const tele="https://t.me/FanzOfficial32";
+
+ hasil.innerHTML=`
+ <div class="invoice">
+  <div class="row"><b>Status</b><span class="wait">Menunggu Pembayaran</span></div>
+  <div class="row"><b>ID</b><span>${trx}</span></div>
+  <div class="row"><b>Total</b><span>Rp ${totalBayar.toLocaleString()}</span></div>
+  <button onclick="window.open('${wa1}')">Kirim ke WhatsApp 1</button>
+  <button onclick="window.open('${wa2}')">Kirim ke WhatsApp 2</button>
+  <button class="secondary" onclick="window.open('${tele}')">Telegram Admin</button>
+ </div>`;
+ toast("Struk dibuat");
+}
+
+function back(){
+ order.classList.add("hidden");
+ home.classList.remove("hidden");
+ hasil.innerHTML="";
+}
+
+function toast(t){
+ const el=document.getElementById("toast");
+ el.innerText=t;
+ el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2000);
+}
+</script>
+
+</body>
+  </html>
